@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Regal Mark 名馬國際 — Approval Dashboard 批核管理台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#3d0f27; --plum2:#5c1a3c; --plum3:#7a2a52;
+  --rose:#c98a7a; --rose-soft:#f3ddd4; --gold:#c9a24b; --gold-soft:#f4e8c8;
+  --paper:#fdf9f6; --card:#ffffff; --ink:#2b1822; --muted:#7d6672; --line:#ecdcd6;
+  --green:#1e7a4c; --green-bg:#e2f2e7; --amber:#9a6a00; --amber-bg:#fdf0d2;
+  --red:#b03040; --red-bg:#fbe3e6; --grey-bg:#efe9ec;
+  --shadow:0 10px 30px rgba(61,15,39,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Jost","Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+h1,h2,h3,.serif{font-family:"Playfair Display","Noto Serif TC",serif}
+button,select,input{min-height:42px;font:inherit}
+button{cursor:pointer}
+a{color:var(--plum2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 56px}
+
+/* ---------- header ---------- */
+.topbar{background:linear-gradient(120deg,var(--plum) 0%,var(--plum2) 55%,var(--plum3) 100%);color:#fff}
+.topbar-in{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.monogram{width:46px;height:46px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;
+  font-family:"Playfair Display",serif;font-size:20px;color:var(--gold-soft);flex:none}
+.brand b{font-family:"Playfair Display","Noto Serif TC",serif;font-size:20px;letter-spacing:.06em;display:block;line-height:1.15}
+.brand span{font-size:12.5px;letter-spacing:.28em;color:var(--rose-soft);text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:600;border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.08)}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:#f2c94c;flex:none}
+.pill.live .dot{background:#4ade80}
+.lang{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden}
+.lang button{background:transparent;border:0;color:#fff;padding:8px 16px;font-weight:600;min-height:40px}
+.lang button[aria-pressed="true"]{background:var(--gold);color:var(--plum)}
+
+/* ---------- hero / addresses ---------- */
+.hero{background:linear-gradient(120deg,var(--plum) 0%,var(--plum2) 55%,var(--plum3) 100%);color:#fff;padding:6px 0 34px}
+.hero h1{margin:10px 0 4px;font-size:clamp(30px,5vw,46px);font-weight:600}
+.hero h1 .gold{color:var(--gold-soft)}
+.hero p.lede{margin:0 0 22px;color:var(--rose-soft);max-width:720px;font-size:17px}
+.addr-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.addr{background:rgba(255,255,255,.07);border:1px solid rgba(201,162,75,.55);border-radius:14px;padding:16px 18px}
+.addr .lbl{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-soft);font-weight:600}
+.addr a.url{display:block;color:#fff;font-weight:600;font-size:clamp(15px,2.4vw,19px);word-break:break-all;margin:6px 0 4px;text-decoration-color:var(--gold);text-underline-offset:4px;padding:4px 0}
+.addr p{margin:0 0 12px;color:var(--rose-soft);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;border:1px solid var(--gold);
+  background:var(--gold);color:var(--plum);font-weight:700;padding:9px 18px;text-decoration:none;font-size:15px}
+.btn.ghost{background:transparent;color:#fff}
+.btn.plum{background:var(--plum2);border-color:var(--plum2);color:#fff}
+.btn.line{background:#fff;border-color:var(--line);color:var(--plum2)}
+.btn:active{transform:translateY(1px)}
+.addr .row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- banners / cards ---------- */
+.banner{margin:22px 0 0;border:1.5px dashed var(--gold);background:#fffaf0;border-radius:14px;padding:14px 18px;display:flex;gap:12px;align-items:flex-start}
+.banner b{color:var(--plum2)}
+.banner p{margin:2px 0 0;color:#6b5636;font-size:14.5px}
+.banner .tag{flex:none;background:var(--gold);color:var(--plum);font-weight:800;font-size:12px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.card .num{font-family:"Playfair Display",serif;font-size:38px;line-height:1;color:var(--plum2)}
+.card .cap{margin-top:6px;color:var(--muted);font-size:14px;font-weight:600}
+.card.waiting{border-top-color:#e0a100}.card.approved{border-top-color:var(--green)}.card.clicks{border-top-color:var(--rose)}
+
+/* ---------- controls ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+.panel h2{margin:0 0 4px;font-size:24px;color:var(--plum2)}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.controls input[type="search"]{flex:1 1 220px;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;background:#fff}
+.controls select{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--plum2);border-color:var(--plum2);color:#fff}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  border-bottom:2px solid var(--gold-soft);padding:10px 10px;white-space:nowrap}
+td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.cust b{font-size:16.5px;color:var(--plum)}
+.sample-badge{display:inline-block;background:var(--gold-soft);color:#7a5b00;font-size:11px;font-weight:800;letter-spacing:.1em;padding:2px 8px;border-radius:999px;margin-left:7px;vertical-align:2px}
+.contact{font-size:14px;color:var(--muted);word-break:break-all}
+.contact a{color:var(--plum2);text-decoration:none;font-weight:600}
+.status{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.status.waiting{background:var(--amber-bg);color:var(--amber)}
+.status.approved{background:var(--green-bg);color:var(--green)}
+.status.pending{background:var(--grey-bg);color:#5c4a55}
+.status.rejected{background:var(--red-bg);color:var(--red)}
+.soc{display:flex;gap:6px;flex-wrap:wrap}
+.soc span{font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#b9a6b1;background:#faf5f7}
+.soc span.on{color:#fff;border-color:transparent}
+.soc span.on.fb{background:#1877f2}.soc span.on.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
+.soc span.on.wa{background:#1faa55}.soc span.on.dc{background:#5865f2}
+.interests{display:flex;gap:6px;flex-wrap:wrap}
+.interests span{font-size:13px;background:var(--rose-soft);color:var(--plum2);border-radius:8px;padding:3px 10px;font-weight:600}
+.clicks-num{font-weight:700;color:var(--plum2)}
+.clicks-sub{font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--grey-bg);border-radius:99px;margin-top:6px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:99px}
+.reg{font-size:14px;color:var(--muted);white-space:nowrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.act{border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13.5px;padding:7px 13px;min-height:40px}
+.act.approve{color:var(--green);border-color:#bfe0cc}.act.approve:hover{background:var(--green-bg)}
+.act.pend{color:var(--amber);border-color:#ecd9a3}.act.pend:hover{background:var(--amber-bg)}
+.act.reject{color:var(--red);border-color:#f0c3c9}.act.reject:hover{background:var(--red-bg)}
+.act[disabled]{opacity:.45;cursor:default}
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.empty .serif{font-size:21px;color:var(--plum2);display:block;margin-bottom:6px}
+
+/* ---------- setup / footer ---------- */
+details.setup{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px 20px}
+details.setup summary{cursor:pointer;font-family:"Playfair Display","Noto Serif TC",serif;font-size:20px;color:var(--plum2);padding:14px 0;min-height:44px}
+details.setup ol{margin:0 0 14px;padding-left:22px;color:#4c3742}
+details.setup li{margin:7px 0}
+code{background:var(--grey-bg);border-radius:6px;padding:1px 7px;font-size:13.5px;word-break:break-all}
+pre{background:var(--plum);color:#f6e8ee;border-radius:12px;padding:16px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.keybar{margin:22px 0 0;background:var(--plum);color:#fff;border-radius:14px;padding:16px 18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.keybar b{font-family:"Playfair Display","Noto Serif TC",serif;font-size:18px}
+.keybar input{flex:1 1 200px;border-radius:10px;border:1px solid var(--gold);padding:9px 14px;background:#fff;color:var(--ink)}
+.keybar p{flex-basis:100%;margin:0;color:var(--rose-soft);font-size:14px}
+.foot{margin-top:26px;text-align:center;color:var(--muted);font-size:14px}
+.foot .serif{color:var(--plum2);font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--plum);color:#fff;padding:13px 22px;border-radius:12px;
+  box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0;transition:.3s;z-index:50;max-width:min(92vw,560px);text-align:center;font-weight:600}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:900px){
+  .cards{grid-template-columns:1fr 1fr}
+  .addr-grid{grid-template-columns:1fr}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-bottom:14px;background:#fff}
+  td{border-bottom:1px dashed var(--line);padding:10px 2px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-top:4px;flex:none}
+  td .cell{text-align:right}
+  .soc,.interests,.actions{justify-content:flex-end}
+  .panel{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="monogram">R</div>
+      <div><b>Regal Mark 名馬國際</b><span>Customer Management</span></div>
+    </div>
+    <span class="pill" id="connPill"><span class="dot"></span><span id="connText">Sample preview</span></span>
+    <div class="lang" role="group" aria-label="Language 語言">
+      <button id="langEn" aria-pressed="true">EN</button>
+      <button id="langZh" aria-pressed="false">繁體</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap" style="padding-bottom:0">
+    <h1><span data-i18n="title">Approval Dashboard</span> <span class="gold" data-i18n="titleZh">批核管理台</span></h1>
+    <p class="lede" data-i18n="lede">Your Regal Mark addresses — open them in any browser, no attachment needed. Approve customers, see who connected on social media, what they are interested in, and how often they click in.</p>
+    <div class="addr-grid">
+      <div class="addr">
+        <div class="lbl" data-i18n="addrCust">① Customer registration link</div>
+        <a class="url" href="https://regalmark-parma.github.io/regalmark-landing/" target="_blank" rel="noopener">regalmark-parma.github.io/regalmark-landing/</a>
+        <p data-i18n="addrCustP">Share this address with customers. They register here, then wait for your approval.</p>
+        <div class="row">
+          <a class="btn" href="https://regalmark-parma.github.io/regalmark-landing/" target="_blank" rel="noopener" data-i18n="open">Open ↗</a>
+          <button class="btn ghost copyBtn" data-copy="https://regalmark-parma.github.io/regalmark-landing/" data-i18n="copy">Copy address</button>
+        </div>
+      </div>
+      <div class="addr">
+        <div class="lbl" data-i18n="addrDash">② Approval dashboard address (this page)</div>
+        <a class="url" href="https://regalmark-parma.github.io/regalmark-landing/dashboard.html" target="_blank" rel="noopener">regalmark-parma.github.io/regalmark-landing/dashboard.html</a>
+        <p data-i18n="addrDashP">This page becomes that address once dashboard.html is uploaded to the GitHub repo — bookmark it for daily approvals.</p>
+        <div class="row">
+          <button class="btn copyBtn" data-copy="https://regalmark-parma.github.io/regalmark-landing/dashboard.html" data-i18n="copy">Copy address</button>
+          <button class="btn ghost" id="downloadBtn" data-i18n="download">⬇ Download dashboard.html for GitHub</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="banner" id="sampleBanner">
+    <span class="tag">SAMPLE 示範</span>
+    <div>
+      <b data-i18n="sampleTitle">Preview with sample customers — not real records yet.</b>
+      <p data-i18n="sampleP">The Google database is not connected yet, so the rows below are clearly-marked samples to review the design. Paste your Google Apps Script web-app URL into GOOGLE_SCRIPT_URL in this file (setup guide at the bottom) and real registrations will load here. Records update daily.</p>
+    </div>
+  </div>
+
+  <div class="keybar" id="keyBar" hidden>
+    <b data-i18n="keyTitle">🔒 Regal team access key</b>
+    <input type="password" id="accessKey" autocomplete="off" placeholder="Team access key 團隊密碼">
+    <button class="btn" id="connectBtn" data-i18n="connect">Connect &amp; load customers</button>
+    <p data-i18n="keyP">Customer records stay locked until the team key is entered. The key is kept only in this tab's memory — never written into this file or GitHub.</p>
+  </div>
+
+  <section class="cards" aria-label="Summary">
+    <div class="card"><div class="num" id="statTotal">–</div><div class="cap" data-i18n="statTotal">Total customers</div></div>
+    <div class="card waiting"><div class="num" id="statWaiting">–</div><div class="cap" data-i18n="statWaiting">Waiting approval</div></div>
+    <div class="card approved"><div class="num" id="statApproved">–</div><div class="cap" data-i18n="statApproved">Approved</div></div>
+    <div class="card clicks"><div class="num" id="statClicks">–</div><div class="cap" data-i18n="statClicks">Click-ins this week</div></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="custTitle">Customers 客人記錄</h2>
+    <p class="sub"><span data-i18n="custSub">Approve, hold as pending, or reject each registration. Records update daily.</span>
+      <span id="updatedAt"></span></p>
+
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search name, WhatsApp, email… 搜尋姓名／WhatsApp／電郵">
+      <select id="channelFilter" aria-label="Social channel">
+        <option value="" data-i18n-opt="allChannels">All channels</option>
+        <option value="Facebook">Facebook</option>
+        <option value="Instagram">Instagram</option>
+        <option value="WhatsApp">WhatsApp</option>
+        <option value="Discord">Discord</option>
+      </select>
+      <button class="btn line" id="refreshBtn" data-i18n="refresh">↻ Refresh</button>
+      <button class="btn line" id="csvBtn" data-i18n="csv">⬇ Export CSV</button>
+    </div>
+
+    <div class="chips" id="statusChips" role="group" aria-label="Status filter"></div>
+
+    <table>
+      <thead><tr>
+        <th data-i18n="thCust">Customer</th>
+        <th data-i18n="thStatus">Status</th>
+        <th data-i18n="thSocial">Connected social</th>
+        <th data-i18n="thInterest">Interested in</th>
+        <th data-i18n="thClicks">Click frequency</th>
+        <th data-i18n="thReg">Registered</th>
+        <th data-i18n="thAction">Action</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" hidden>
+      <span class="serif" data-i18n="emptyTitle">No customers match</span>
+      <span data-i18n="emptyP">Try a different search or filter. New registrations appear here once the Google database is connected.</span>
+    </div>
+  </section>
+
+  <details class="setup" id="setup">
+    <summary data-i18n="setupTitle">Connect the Google database — one-time setup 連接 Google 資料庫</summary>
+    <ol>
+      <li data-i18n="s1">In the regalmark26 Google account, open the “Regal Mark Database” Google Sheet (tabs: SignUps, SignIns).</li>
+      <li data-i18n="s2">Extensions → Apps Script. Paste the sample code below: it returns SignUps rows and updates the Status column, only for requests carrying the correct team key.</li>
+      <li data-i18n="s3">In Apps Script: Project Settings → Script Properties → add ACCESS_KEY with a long team password only Regal staff know. Then Deploy → New deployment → Web app (Execute as: Me; access: Anyone with the link — but the code below refuses every request without the correct key). Copy the web-app URL (ends in /exec).</li>
+      <li><span data-i18n="s4">Open this dashboard.html file, find</span> <code>GOOGLE_SCRIPT_URL: ""</code> <span data-i18n="s4b">near the top of the script, and paste the URL between the quotes. Upload the file to GitHub as dashboard.html — done. Real customers then load here and Approve / Pending / Reject save back to the Sheet.</span></li>
+    </ol>
+    <pre>// Apps Script (in the Google Sheet) — minimal version
+function keyOk(k) {
+  var want = PropertiesService.getScriptProperties().getProperty('ACCESS_KEY');
+  return want && k === want;
+}
+function denied() {
+  return ContentService.createTextOutput(JSON.stringify({error:'unauthorized'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() { return denied(); } // records only via keyed POST below
+function listCustomers() {
+  var sh = SpreadsheetApp.getActive().getSheetByName('SignUps');
+  var rows = sh.getDataRange().getValues(), head = rows.shift();
+  var out = rows.filter(function(r){ return r[0]; }).map(function(r){
+    var o = {}; head.forEach(function(h,i){ o[h] = r[i]; }); return o;
+  });
+  return ContentService.createTextOutput(JSON.stringify({customers: out}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var d = JSON.parse(e.postData.contents); // {key, action, email, status}
+  if (!keyOk(d.key)) return denied();
+  if (d.action === 'list') return listCustomers();
+  var sh = SpreadsheetApp.getActive().getSheetByName('SignUps');
+  var rows = sh.getDataRange().getValues(), head = rows[0];
+  var ei = head.indexOf('Email'), si = head.indexOf('Status');
+  for (var i = 1; i &lt; rows.length; i++) {
+    if (rows[i][ei] === d.email) sh.getRange(i+1, si+1).setValue(d.status);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    <p style="color:var(--muted);font-size:14px" data-i18n="setupNote">Expected Sheet columns: Name, WhatsApp, Email, Status, Social, Interests, ClicksTotal, ClicksWeek, LastClick, Registered. Social / Interests can be comma-separated, e.g. “Facebook, WhatsApp”.</p>
+  </details>
+
+  <footer class="foot">
+    <div class="serif">Regal Mark 名馬國際</div>
+    <div data-i18n="foot">Approval dashboard · records update daily · 批核管理台 · 記錄每日更新</div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   REGAL MARK — APPROVAL DASHBOARD CONFIG
+   Paste the Google Apps Script web-app URL between the quotes
+   below (Deploy > Web app, ends in /exec). While it is empty,
+   this page shows clearly-marked SAMPLE customers only.
+   ============================================================ */
+var CONFIG = {
+  GOOGLE_SCRIPT_URL: "",   // <-- paste Apps Script /exec URL here
+  LANDING_URL: "https://regalmark-parma.github.io/regalmark-landing/"
+};
+
+var I18N = {
+  en: {
+    title:"Approval Dashboard", titleZh:"批核管理台",
+    lede:"Your Regal Mark addresses — open them in any browser, no attachment needed. Approve customers, see who connected on social media, what they are interested in, and how often they click in.",
+    addrCust:"① Customer registration link", addrCustP:"Share this address with customers. They register here, then wait for your approval.",
+    addrDash:"② Approval dashboard address (this page)", addrDashP:"This page becomes that address once dashboard.html is uploaded to the GitHub repo — bookmark it for daily approvals.",
+    open:"Open ↗", copy:"Copy address", download:"⬇ Download dashboard.html for GitHub",
+    sampleTitle:"Preview with sample customers — not real records yet.",
+    sampleP:"The Google database is not connected yet, so the rows below are clearly-marked samples to review the design. Paste your Google Apps Script web-app URL into GOOGLE_SCRIPT_URL in this file (setup guide at the bottom) and real registrations will load here. Records update daily.",
+    statTotal:"Total customers", statWaiting:"Waiting approval", statApproved:"Approved", statClicks:"Click-ins this week",
+    custTitle:"Customers 客人記錄", custSub:"Approve, hold as pending, or reject each registration. Records update daily.",
+    allChannels:"All channels", refresh:"↻ Refresh", csv:"⬇ Export CSV",
+    thCust:"Customer", thStatus:"Status", thSocial:"Connected social", thInterest:"Interested in",
+    thClicks:"Click frequency", thReg:"Registered", thAction:"Action",
+    emptyTitle:"No customers match", emptyP:"Try a different search or filter. New registrations appear here once the Google database is connected.",
+    setupTitle:"Connect the Google database — one-time setup 連接 Google 資料庫",
+    s1:"In the regalmark26 Google account, open the “Regal Mark Database” Google Sheet (tabs: SignUps, SignIns).",
+    s2:"Extensions → Apps Script. Paste the sample code below: it returns SignUps rows and updates the Status column, only for requests carrying the correct team key.",
+    s3:"In Apps Script: Project Settings → Script Properties → add ACCESS_KEY with a long team password only Regal staff know. Then Deploy → New deployment → Web app (Execute as: Me; access: Anyone with the link — but the code below refuses every request without the correct key). Copy the web-app URL (ends in /exec).",
+    s4:"Open this dashboard.html file, find", s4b:"near the top of the script, and paste the URL between the quotes. Never put the access key in this file. Upload to GitHub as dashboard.html — staff open the address, enter the team key, and real customers load; Approve / Pending / Reject save back to the Sheet.",
+    setupNote:"Expected Sheet columns: Name, WhatsApp, Email, Status, Social, Interests, ClicksTotal, ClicksWeek, LastClick, Registered. Social / Interests can be comma-separated, e.g. “Facebook, WhatsApp”.",
+    foot:"Approval dashboard · records update daily · 批核管理台 · 記錄每日更新",
+    connSample:"Sample preview", connLive:"Connected to Google Sheet", connLoading:"Loading…", connFail:"Could not load — showing sample",
+    all:"All", waiting:"Waiting Approval", approved:"Approved", pending:"Pending", rejected:"Rejected",
+    approve:"✓ Approve", pend:"Pending", reject:"✕ Reject",
+    total:"total", thisWeek:"this week", last:"last",
+    updated:"Last updated", copied:"Link copied ✓", copyFail:"Copy failed — long-press the link to copy",
+    savedSample:"Sample mode: status changed on screen only. Connect the Google Sheet to save it.",
+    savedLive:"Saved to Google Sheet ✓", saveFail:"Could not save — check the Apps Script URL",
+    downloaded:"dashboard.html downloaded — upload it to the GitHub repo",
+    refreshed:"Refreshed ✓",
+    keyTitle:"🔒 Regal team access key", connect:"Connect & load customers",
+    keyP:"Customer records stay locked until the team key is entered. The key is kept only in this tab's memory — never written into this file or GitHub.",
+    keyNeeded:"Enter the Regal team access key to load real customers", keyWrong:"Wrong access key — records stay locked"
+  },
+  zh: {
+    title:"批核管理台", titleZh:"Approval Dashboard",
+    lede:"Regal Mark 嘅網址喺晒呢度 — 用任何瀏覽器開就得，唔使附件。批核客人、睇邊個連接咗社交媒體、佢哋對乜有興趣、同 click 入嚟幾密，一頁睇晒。",
+    addrCust:"① 客人註冊連結", addrCustP:"將呢個網址俾客人，佢哋喺度註冊，然後等你批核。",
+    addrDash:"② 批核管理台網址（就係呢頁）", addrDashP:"將 dashboard.html 上載去 GitHub repo 之後，呢頁就係呢個網址 — 加入書籤，每日批核用。",
+    open:"開啟 ↗", copy:"複製網址", download:"⬇ 下載 dashboard.html 上 GitHub",
+    sampleTitle:"示範預覽 — 未係真客人記錄。",
+    sampleP:"Google 資料庫未連接，所以下面係清楚標明嘅示範客人，俾你睇版面。將 Google Apps Script 網絡應用程式連結貼入呢個檔案嘅 GOOGLE_SCRIPT_URL（設定指南喺頁底），真註冊就會喺度出現。記錄每日更新。",
+    statTotal:"客人總數", statWaiting:"等候批核", statApproved:"已批核", statClicks:"本週 click-in 次數",
+    custTitle:"客人記錄 Customers", custSub:"逐個批核、暫緩（Pending）或拒絕。記錄每日更新。",
+    allChannels:"所有渠道", refresh:"↻ 重新整理", csv:"⬇ 匯出 CSV",
+    thCust:"客人", thStatus:"狀態", thSocial:"已連接社交媒體", thInterest:"有興趣服務／產品",
+    thClicks:"Click 頻率", thReg:"註冊日期", thAction:"操作",
+    emptyTitle:"冇符合嘅客人", emptyP:"試吓其他搜尋或篩選。連接 Google 資料庫之後，新註冊會喺度出現。",
+    setupTitle:"連接 Google 資料庫 — 一次過設定",
+    s1:"用 regalmark26 Google 帳戶，開啟「Regal Mark Database」Google Sheet（分頁：SignUps、SignIns）。",
+    s2:"Extensions → Apps Script。貼上下面範例程式：只接受帶啱團隊密碼嘅請求，回傳 SignUps 記錄同更新 Status 欄。",
+    s3:"喺 Apps Script：Project Settings → Script Properties → 加 ACCESS_KEY，set 一個只有 Regal 團隊知嘅長密碼。然後 Deploy → New deployment → Web app（Execute as: Me；access: Anyone with the link — 但下面程式冇啱密碼會拒絕所有請求）。複製網絡應用程式連結（/exec 結尾）。",
+    s4:"開啟呢個 dashboard.html 檔案，搵到", s4b:"（喺 script 頂部），將連結貼入引號之間。切勿將團隊密碼寫入呢個檔案。將檔案以 dashboard.html 上載去 GitHub — 同事開網址、入團隊密碼，真客人就會載入；批核／Pending／拒絕會儲存返去 Sheet。",
+    setupNote:"Sheet 欄位：Name、WhatsApp、Email、Status、Social、Interests、ClicksTotal、ClicksWeek、LastClick、Registered。Social／Interests 可以用逗號分隔，例如「Facebook, WhatsApp」。",
+    foot:"批核管理台 · 記錄每日更新 · Approval dashboard · records update daily",
+    connSample:"示範預覽", connLive:"已連接 Google Sheet", connLoading:"載入中…", connFail:"載入失敗 — 顯示示範",
+    all:"全部", waiting:"等候批核", approved:"已批核", pending:"待處理", rejected:"已拒絕",
+    approve:"✓ 批核", pend:"待處理", reject:"✕ 拒絕",
+    total:"總次數", thisWeek:"本週", last:"上次",
+    updated:"最後更新", copied:"連結已複製 ✓", copyFail:"複製失敗 — 長按連結複製",
+    savedSample:"示範模式：狀態只喺畫面更改。連接 Google Sheet 先會儲存。",
+    savedLive:"已儲存去 Google Sheet ✓", saveFail:"儲存失敗 — 檢查 Apps Script 連結",
+    downloaded:"dashboard.html 已下載 — 上載去 GitHub repo 就得",
+    refreshed:"已重新整理 ✓",
+    keyTitle:"🔒 Regal 團隊密碼", connect:"連接並載入客人",
+    keyP:"入啱團隊密碼先睇到客人記錄。密碼只留喺呢個分頁嘅記憶體，唔會寫入檔案或 GitHub。",
+    keyNeeded:"入 Regal 團隊密碼先載入到真客人", keyWrong:"密碼唔啱 — 記錄保持鎖定"
+  }
+};
+
+function daysAgo(n){ var d=new Date(); d.setDate(d.getDate()-n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* SAMPLE rows — shown only while GOOGLE_SCRIPT_URL is empty.
+   Clearly marked SAMPLE in the UI; never real customers. */
+var SAMPLE = [
+  {name:"陳小明 Chan Siu Ming", whatsapp:"+852 9123 4567", email:"sample1@example.com", status:"Waiting Approval",
+   social:["Facebook","WhatsApp"], interests:["石材園景 Stone landscaping","大理石 Marble"],
+   clicksTotal:14, clicksWeek:5, lastClick:daysAgo(0), registered:daysAgo(2), sample:true},
+  {name:"李美玲 Lee Mei Ling", whatsapp:"+852 9876 5432", email:"sample2@example.com", status:"Waiting Approval",
+   social:["Instagram","WhatsApp"], interests:["園藝設計 Garden design"],
+   clicksTotal:6, clicksWeek:3, lastClick:daysAgo(1), registered:daysAgo(1), sample:true},
+  {name:"Wong Ka Ho 黃家豪", whatsapp:"+852 9555 1234", email:"sample3@example.com", status:"Approved",
+   social:["Facebook","Instagram","Discord"], interests:["樹木護理 Tree care","石材園景 Stone landscaping"],
+   clicksTotal:42, clicksWeek:9, lastClick:daysAgo(0), registered:daysAgo(21), sample:true},
+  {name:"張志強 Cheung Chi Keung", whatsapp:"+852 9333 8888", email:"sample4@example.com", status:"Pending",
+   social:["WhatsApp"], interests:["大理石 Marble","工程項目 Projects"],
+   clicksTotal:3, clicksWeek:0, lastClick:daysAgo(9), registered:daysAgo(12), sample:true},
+  {name:"Ng Wing Yan 吳詠欣", whatsapp:"+852 9666 7777", email:"sample5@example.com", status:"Approved",
+   social:["Instagram","Discord"], interests:["園藝設計 Garden design","樹木護理 Tree care"],
+   clicksTotal:27, clicksWeek:6, lastClick:daysAgo(2), registered:daysAgo(30), sample:true},
+  {name:"劉大文 Lau Tai Man", whatsapp:"+852 9000 1111", email:"sample6@example.com", status:"Rejected",
+   social:[], interests:["工程項目 Projects"],
+   clicksTotal:1, clicksWeek:0, lastClick:daysAgo(15), registered:daysAgo(16), sample:true}
+];
+
+var state = { lang:"en", customers:[], statusFilter:"", channel:"", query:"", live:false, key:"" };
+var STATUSES = ["Waiting Approval","Approved","Pending","Rejected"];
+var SOCIALS = [["Facebook","fb"],["Instagram","ig"],["WhatsApp","wa"],["Discord","dc"]];
+
+function t(k){ return I18N[state.lang][k] || k; }
+function statusKey(s){
+  s = String(s||"").toLowerCase();
+  if (s.indexOf("approv")>-1 && s.indexOf("wait")<0) return "approved";
+  if (s.indexOf("pend")>-1) return "pending";
+  if (s.indexOf("reject")>-1) return "rejected";
+  return "waiting";
+}
+function statusLabel(s){ return t(statusKey(s)); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function asList(v){
+  if (Array.isArray(v)) return v;
+  if (!v) return [];
+  return String(v).split(/[,;|]/).map(function(x){return x.trim();}).filter(Boolean);
+}
+function normalize(r){
+  return {
+    name: r.name||r.Name||"", whatsapp: r.whatsapp||r.WhatsApp||r.phone||r.Phone||"",
+    email: r.email||r.Email||"", status: r.status||r.Status||"Waiting Approval",
+    social: asList(r.social||r.Social||r.channels||r.Channels),
+    interests: asList(r.interests||r.Interests||r.interest||r.Interest),
+    clicksTotal: +(r.clicksTotal||r.ClicksTotal||r.clicks||0),
+    clicksWeek: +(r.clicksWeek||r.ClicksWeek||0),
+    lastClick: r.lastClick||r.LastClick||"", registered: r.registered||r.Registered||r.date||r.Date||"",
+    sample: !!r.sample
+  };
+}
+
+var toastTimer;
+function toast(msg){
+  var el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove("show");},3400);
+}
+
+function setConn(mode){
+  var pill=document.getElementById("connPill"), txt=document.getElementById("connText");
+  pill.classList.toggle("live", mode==="live");
+  txt.textContent = mode==="live" ? t("connLive") : mode==="loading" ? t("connLoading")
+    : mode==="fail" ? t("connFail") : t("connSample");
+  document.getElementById("sampleBanner").style.display = (mode==="live") ? "none" : "";
+}
+
+function loadData(){
+  document.getElementById("keyBar").hidden = !CONFIG.GOOGLE_SCRIPT_URL;
+  if (!CONFIG.GOOGLE_SCRIPT_URL){
+    state.customers = SAMPLE.map(normalize); state.live=false; setConn("sample"); render(); stamp(); return;
+  }
+  if (!state.key){
+    state.customers = []; state.live=false; setConn("sample"); render(); stamp();
+    toast(t("keyNeeded")); return;
+  }
+  setConn("loading");
+  fetch(CONFIG.GOOGLE_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"list",key:state.key})})
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (data && data.error){ state.customers=[]; state.live=false; setConn("fail"); render(); stamp(); toast(t("keyWrong")); return; }
+      var rows = Array.isArray(data) ? data : (data.customers||data.rows||[]);
+      state.customers = rows.map(normalize); state.live=true; setConn("live"); render(); stamp();
+    })
+    .catch(function(){
+      state.customers = SAMPLE.map(normalize); state.live=false; setConn("fail"); render(); stamp();
+    });
+}
+function stamp(){
+  var d=new Date();
+  document.getElementById("updatedAt").textContent =
+    "· " + t("updated") + " " + d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+
+function filtered(){
+  return state.customers.filter(function(c){
+    if (state.statusFilter && statusKey(c.status)!==state.statusFilter) return false;
+    if (state.channel && c.social.indexOf(state.channel)<0) return false;
+    if (state.query){
+      var hay=(c.name+" "+c.whatsapp+" "+c.email+" "+c.interests.join(" ")).toLowerCase();
+      if (hay.indexOf(state.query)<0) return false;
+    }
+    return true;
+  });
+}
+
+function render(){
+  var all=state.customers;
+  document.getElementById("statTotal").textContent=all.length;
+  document.getElementById("statWaiting").textContent=all.filter(function(c){return statusKey(c.status)==="waiting";}).length;
+  document.getElementById("statApproved").textContent=all.filter(function(c){return statusKey(c.status)==="approved";}).length;
+  document.getElementById("statClicks").textContent=all.reduce(function(s,c){return s+(c.clicksWeek||0);},0);
+
+  var chips=document.getElementById("statusChips");
+  var chipDefs=[["",t("all")],["waiting",t("waiting")],["approved",t("approved")],["pending",t("pending")],["rejected",t("rejected")]];
+  chips.innerHTML=chipDefs.map(function(d){
+    var n=d[0]?all.filter(function(c){return statusKey(c.status)===d[0];}).length:all.length;
+    return '<button class="chip" data-status="'+d[0]+'" aria-pressed="'+(state.statusFilter===d[0])+'">'+esc(d[1])+" ("+n+")</button>";
+  }).join("");
+  chips.querySelectorAll(".chip").forEach(function(b){
+    b.addEventListener("click",function(){ state.statusFilter=b.getAttribute("data-status"); render(); });
+  });
+
+  var rows=filtered();
+  var maxClicks=Math.max.apply(null, all.map(function(c){return c.clicksTotal;}).concat([1]));
+  document.getElementById("tbody").innerHTML=rows.map(function(c){
+    var idx=state.customers.indexOf(c), key=statusKey(c.status);
+    var soc=SOCIALS.map(function(s){
+      var on=c.social.indexOf(s[0])>-1;
+      return '<span class="'+(on?"on "+s[1]:"")+'">'+s[0]+'</span>';
+    }).join("");
+    var waDigits=String(c.whatsapp).replace(/[^0-9]/g,"");
+    return "<tr>"+
+      '<td data-label="'+esc(t("thCust"))+'"><div class="cell cust"><b>'+esc(c.name)+"</b>"+
+        (c.sample?'<span class="sample-badge">SAMPLE 示範</span>':"")+
+        '<div class="contact">'+(waDigits?'<a href="https://wa.me/'+waDigits+'" target="_blank" rel="noopener">WhatsApp '+esc(c.whatsapp)+"</a>":esc(c.whatsapp))+
+        "<br>"+esc(c.email)+"</div></div></td>"+
+      '<td data-label="'+esc(t("thStatus"))+'"><div class="cell"><span class="status '+key+'">'+esc(statusLabel(c.status))+"</span></div></td>"+
+      '<td data-label="'+esc(t("thSocial"))+'"><div class="cell soc">'+soc+"</div></td>"+
+      '<td data-label="'+esc(t("thInterest"))+'"><div class="cell interests">'+
+        (c.interests.length?c.interests.map(function(i){return "<span>"+esc(i)+"</span>";}).join(""):"—")+"</div></td>"+
+      '<td data-label="'+esc(t("thClicks"))+'"><div class="cell"><span class="clicks-num">'+c.clicksTotal+"</span> "+esc(t("total"))+
+        ' · <span class="clicks-num">'+c.clicksWeek+"</span> "+esc(t("thisWeek"))+
+        '<div class="clicks-sub">'+esc(t("last"))+": "+esc(c.lastClick||"—")+"</div>"+
+        '<div class="bar"><i style="width:'+Math.round(c.clicksTotal/maxClicks*100)+'%"></i></div></div></td>'+
+      '<td data-label="'+esc(t("thReg"))+'"><div class="cell reg">'+esc(c.registered||"—")+"</div></td>"+
+      '<td data-label="'+esc(t("thAction"))+'"><div class="cell actions">'+
+        '<button class="act approve" data-i="'+idx+'" data-s="Approved" '+(key==="approved"?"disabled":"")+">"+esc(t("approve"))+"</button>"+
+        '<button class="act pend" data-i="'+idx+'" data-s="Pending" '+(key==="pending"?"disabled":"")+">"+esc(t("pend"))+"</button>"+
+        '<button class="act reject" data-i="'+idx+'" data-s="Rejected" '+(key==="rejected"?"disabled":"")+">"+esc(t("reject"))+"</button>"+
+      "</div></td></tr>";
+  }).join("");
+  document.getElementById("emptyState").hidden = rows.length>0;
+
+  document.querySelectorAll(".act").forEach(function(b){
+    b.addEventListener("click",function(){ setStatus(+b.getAttribute("data-i"), b.getAttribute("data-s")); });
+  });
+}
+
+function setStatus(i, status){
+  var c=state.customers[i]; if(!c) return;
+  var prev=c.status; c.status=status; render();
+  if (!CONFIG.GOOGLE_SCRIPT_URL || !state.live){ toast(t("savedSample")); return; }
+  /* text/plain avoids a CORS preflight Apps Script cannot answer */
+  fetch(CONFIG.GOOGLE_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"setStatus",key:state.key,email:c.email,whatsapp:c.whatsapp,status:status})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); toast(t("savedLive")); })
+    .catch(function(){ c.status=prev; render(); toast(t("saveFail")); });
+}
+
+function applyLang(lang){
+  state.lang=lang;
+  document.documentElement.lang = lang==="zh" ? "zh-Hant" : "en";
+  document.getElementById("langEn").setAttribute("aria-pressed", lang==="en");
+  document.getElementById("langZh").setAttribute("aria-pressed", lang==="zh");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n"); if(I18N[lang][k]) el.textContent=I18N[lang][k];
+  });
+  document.querySelectorAll("[data-i18n-opt]").forEach(function(el){
+    var k=el.getAttribute("data-i18n-opt"); if(I18N[lang][k]) el.textContent=I18N[lang][k];
+  });
+  setConn(state.live?"live":"sample"); render(); stamp();
+}
+
+document.getElementById("langEn").addEventListener("click",function(){applyLang("en");});
+document.getElementById("langZh").addEventListener("click",function(){applyLang("zh");});
+document.getElementById("search").addEventListener("input",function(e){
+  state.query=e.target.value.trim().toLowerCase(); render();
+});
+document.getElementById("channelFilter").addEventListener("change",function(e){
+  state.channel=e.target.value; render();
+});
+document.getElementById("connectBtn").addEventListener("click",function(){
+  state.key=document.getElementById("accessKey").value.trim(); loadData();
+});
+document.getElementById("accessKey").addEventListener("keydown",function(e){
+  if(e.key==="Enter") document.getElementById("connectBtn").click();
+});
+document.getElementById("refreshBtn").addEventListener("click",function(){ loadData(); toast(t("refreshed")); });
+
+document.querySelectorAll(".copyBtn").forEach(function(b){
+  b.addEventListener("click",function(){
+    var url=b.getAttribute("data-copy");
+    function done(){ toast(t("copied")+" "+url); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){ toast(t("copyFail")); });
+    } else {
+      var ta=document.createElement("textarea"); ta.value=url; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast(t("copyFail")); }
+      document.body.removeChild(ta);
+    }
+  });
+});
+
+document.getElementById("downloadBtn").addEventListener("click",function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="dashboard.html"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+  toast(t("downloaded"));
+});
+
+document.getElementById("csvBtn").addEventListener("click",function(){
+  var head=["Name","WhatsApp","Email","Status","Social","Interests","ClicksTotal","ClicksWeek","LastClick","Registered"];
+  var lines=[head.join(",")].concat(filtered().map(function(c){
+    return [c.name,c.whatsapp,c.email,c.status,c.social.join("; "),c.interests.join("; "),
+      c.clicksTotal,c.clicksWeek,c.lastClick,c.registered]
+      .map(function(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }).join(",");
+  }));
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));
+  a.download="regal-mark-customers.csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+});
+
+loadData();
+</script>
+</body>
+</html>
