@@ -1,0 +1,552 @@
+<!doctype html>
+<!--
+  Regal Mark 名馬國際 — Sign Up / Sign In landing page (bilingual EN / 繁體中文)
+
+  GITHUB PAGES: upload THIS single index.html exactly as-is.
+  All colours, fonts and behaviour are inside this one file (the style
+  and script blocks below + the Google Fonts link). Do not split the
+  CSS/JS into separate files or strip the style block — that is what
+  makes the GitHub copy look plain. No other files are needed.
+
+  RECORDS / GOOGLE DATABASE:
+  Every sign-up AND sign-in is recorded and emailed to
+  regalmark26@gmail.com (via FormSubmit), with record_type
+  (SIGN_UP / SIGN_IN), status PENDING_APPROVAL, language and time.
+  The customer automatically receives a confirmation email before
+  approval (FormSubmit _autoresponse). After the Regal team approves,
+  reply to that record email in Gmail (Reply-To is the customer) with
+  the approval template in the script comments — that is the
+  after-approval email.
+  First use only: regalmark26@gmail.com must click FormSubmit's
+  one-time activation link, then records + confirmations flow.
+
+  GOOGLE SHEETS + DASHBOARD (later phase):
+  To also store every record as a row in a Google Sheet (the database
+  the future Regal team marketing dashboard will read), create a
+  Sheet, add an Apps Script Web App whose doPost appends the JSON
+  fields as a row, deploy it, and paste its URL into
+  GOOGLE_SHEET_WEBHOOK in the script below. Until then records are
+  stored in the regalmark26@gmail.com inbox.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Regal Mark 名馬國際 — Sign Up / Sign In</title>
+<meta name="description" content="Join Regal Mark 名馬國際 — Hong Kong beauty & wellness since 1999. Sign up for new products, services and courses." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Brand palette + fonts — keep with the page so GitHub looks identical */
+  :root{
+    --bg:#faf6f1; --surface:#ffffff; --ink:#33202a; --muted:#7a6470;
+    --plum:#5c2438; --plum-deep:#3d1626; --rose:#b76e79; --gold:#b08d4f;
+    --line:#eadfd6; --chip:#f6ecec; --ok:#2e7d5b; --err:#b3261e;
+    --glow-rose:rgba(183,110,121,.24); --glow-gold:rgba(176,141,79,.22);
+    --glow-plum:rgba(92,36,56,.15);
+    --shadow:0 24px 60px rgba(61,22,38,.16);
+    --font-body:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-display:"Cormorant Garamond","Noto Serif TC",serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1d1118; --surface:#2a1a23; --ink:#f3e7ec; --muted:#c4a7b4;
+      --plum:#e8b4c2; --plum-deep:#f6d9e1; --rose:#d99aa7; --gold:#d3af72;
+      --line:#45303d; --chip:#38242f; --ok:#7fd6ae; --err:#ff9d94;
+      --glow-rose:rgba(217,154,167,.16); --glow-gold:rgba(211,175,114,.14);
+      --glow-plum:rgba(232,180,194,.10);
+      --shadow:0 24px 60px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      radial-gradient(620px 420px at 12% -6%, var(--glow-rose), transparent 62%),
+      radial-gradient(720px 520px at 92% 112%, var(--glow-gold), transparent 62%),
+      radial-gradient(520px 380px at 88% -4%, var(--glow-plum), transparent 58%),
+      var(--bg);
+    font-family:var(--font-body);
+    line-height:1.5;
+    min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:20px 18px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hidden{display:none !important}
+
+  .page{width:100%;max-width:430px}
+
+  /* language toggle */
+  .toprow{display:flex;justify-content:flex-end;margin-bottom:10px}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .lang button{border:0;background:transparent;padding:6px 15px;font-size:13.5px;color:var(--muted);min-height:38px}
+  .lang button[aria-pressed="true"]{background:var(--plum);color:#fff;font-weight:600}
+  @media (prefers-color-scheme: dark){.lang button[aria-pressed="true"]{color:#2a1a23;font-weight:700}}
+
+  /* brand */
+  .brand{text-align:center;margin-bottom:18px}
+  .crest{
+    width:54px;height:54px;margin:0 auto 10px;border:1.5px solid var(--gold);border-radius:50%;
+    box-shadow:inset 0 0 0 3.5px var(--surface), inset 0 0 0 5px var(--gold);
+    display:grid;place-items:center;font-family:var(--font-display);font-weight:600;
+    font-size:20px;color:var(--plum);letter-spacing:.5px;background:var(--surface);
+  }
+  .brand h1{
+    margin:0;font-family:var(--font-display);font-weight:600;
+    font-size:31px;line-height:1.15;letter-spacing:.4px;color:var(--plum-deep);
+  }
+  .brand p{margin:5px 0 0;color:var(--muted);font-size:14.5px}
+  .brand p em{font-style:italic;color:var(--rose)}
+
+  /* card */
+  .card{
+    position:relative;overflow:hidden;
+    background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:24px 22px 20px;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--plum),var(--rose),var(--gold));
+  }
+  .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:999px;padding:4px;margin-bottom:14px}
+  .tabs button{
+    border:0;background:transparent;border-radius:999px;padding:10px;font-size:15.5px;
+    color:var(--muted);font-weight:500;min-height:44px;
+  }
+  .tabs button[aria-selected="true"]{background:var(--surface);color:var(--plum-deep);font-weight:700;box-shadow:0 2px 10px rgba(61,22,38,.12)}
+
+  /* approval steps: submit -> confirmation email -> approval email */
+  .steps{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+    margin:0 0 15px;padding:11px 10px;border:1px solid var(--line);
+    border-radius:15px;background:var(--bg);list-style:none;
+  }
+  .steps li{text-align:center;font-size:11.5px;line-height:1.4;color:var(--muted)}
+  .steps b{
+    display:grid;place-items:center;width:21px;height:21px;margin:0 auto 4px;
+    border-radius:50%;border:1.5px solid var(--gold);color:var(--plum);
+    font-family:var(--font-display);font-size:12.5px;background:var(--surface);
+  }
+
+  form{display:grid;gap:11px}
+  input[type="text"],input[type="email"],input[type="tel"]{
+    width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px;
+    background:var(--bg);color:var(--ink);font-size:16px;min-height:50px;
+  }
+  input::placeholder{color:var(--muted)}
+  input:focus{outline:2px solid var(--rose);outline-offset:1px;border-color:transparent}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);cursor:pointer;padding:2px 0}
+  .consent input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:var(--plum)}
+  .note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .cta{
+    width:100%;border:0;border-radius:999px;padding:14px;font-size:16.5px;font-weight:700;
+    background:linear-gradient(135deg,var(--plum),var(--rose));color:#fff;min-height:52px;
+  }
+  @media (prefers-color-scheme: dark){.cta{color:#2a1a23}}
+  .cta:disabled{opacity:.6;cursor:wait}
+  .msg{display:none;border-radius:13px;padding:11px 14px;font-size:14px}
+  .msg.err{display:block;background:color-mix(in srgb,var(--err) 10%,var(--surface));color:var(--err)}
+  .alt{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+  .alt a{color:var(--plum);padding:6px 2px;display:inline-flex;align-items:center;min-height:36px}
+
+  /* pending-approval result */
+  .welcome{text-align:center;padding:6px 0 2px}
+  .welcome .tick{
+    width:58px;height:58px;margin:2px auto 12px;border-radius:50%;background:var(--chip);
+    border:1.5px solid var(--gold);
+    display:grid;place-items:center;font-size:25px;color:var(--ok);
+  }
+  .status-pill{
+    display:inline-block;margin:0 0 10px;padding:4px 13px;border-radius:999px;
+    background:var(--chip);color:var(--plum);font-size:12.5px;font-weight:700;
+    letter-spacing:.4px;
+  }
+  .welcome h2{
+    margin:0 0 6px;font-family:var(--font-display);
+    font-size:27px;color:var(--plum-deep);
+  }
+  .welcome p{color:var(--muted);margin:0;font-size:14.5px}
+
+  /* WhatsApp */
+  .btn-wa{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    background:#1faa55;color:#fff;text-decoration:none;font-weight:700;font-size:16px;
+    border-radius:999px;padding:14px;min-height:52px;margin-top:14px;
+  }
+  .btn-wa svg{width:20px;height:20px;flex:0 0 20px}
+
+  footer{
+    margin-top:18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6;
+  }
+  footer a{color:var(--plum);text-decoration:none}
+
+  @media (max-height:720px){
+    body{padding-top:12px}
+    .brand{margin-bottom:12px}
+    .crest{width:44px;height:44px;font-size:17px;margin-bottom:7px}
+    .brand h1{font-size:26px}
+    .card{padding:19px 18px 16px}
+    .steps{margin-bottom:12px;padding:9px 8px}
+    footer{margin-top:12px}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <div class="toprow">
+    <span class="lang" role="group" aria-label="Language">
+      <button type="button" id="langEn" aria-pressed="true">EN</button>
+      <button type="button" id="langZh" aria-pressed="false">繁</button>
+    </span>
+  </div>
+
+  <div class="brand">
+    <div class="crest" aria-hidden="true">RM</div>
+    <h1>Regal Mark 名馬國際</h1>
+    <p data-i18n-html="tagline">Mind &amp; body in <em>balance</em> — health and beauty since 1999.</p>
+  </div>
+
+  <div class="card">
+    <div id="authForms">
+      <div class="tabs" role="tablist" aria-label="Sign up or sign in">
+        <button type="button" role="tab" id="tabSignup" aria-selected="true" data-i18n="tabSignup">Sign up</button>
+        <button type="button" role="tab" id="tabSignin" aria-selected="false" data-i18n="tabSignin">Sign in</button>
+      </div>
+
+      <ol class="steps" aria-label="How approval works">
+        <li><b>1</b><span data-i18n="step1">Submit your details</span></li>
+        <li><b>2</b><span data-i18n="step2">Confirmation email</span></li>
+        <li><b>3</b><span data-i18n="step3">Approval email from our team</span></li>
+      </ol>
+
+      <!-- SIGN UP: recorded + emailed to regalmark26@gmail.com, status PENDING_APPROVAL.
+           Customer gets a confirmation email automatically (_autoresponse). -->
+      <form id="signupForm" action="https://formsubmit.co/regalmark26@gmail.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="[Regal Mark] Sign Up — Pending Approval" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_autoresponse" value="Thank you for signing up with Regal Mark 名馬國際. We have received your registration and it is now pending approval by our team. You will receive a second email once your account is approved. Questions? WhatsApp us at (852) 9727 1345. — Regal Mark International (H.K.), Tsim Sha Tsui" />
+        <input type="hidden" name="record_type" value="SIGN_UP" />
+        <input type="hidden" name="status" value="PENDING_APPROVAL" />
+        <input type="hidden" name="language" value="en" />
+        <input type="hidden" name="submitted_at_hk" value="" />
+        <input type="hidden" name="source" value="Regal Mark landing page" />
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <label>
+          <span class="sr-only" data-i18n="fName">Your name</span>
+          <input type="text" name="name" id="suName" autocomplete="name" data-i18n-ph="fName" placeholder="Your name" required />
+        </label>
+        <label>
+          <span class="sr-only" data-i18n="fPhone">WhatsApp / mobile</span>
+          <input type="tel" name="phone" id="suPhone" autocomplete="tel" inputmode="tel" data-i18n-ph="fPhone" placeholder="WhatsApp / mobile" required />
+        </label>
+        <label>
+          <span class="sr-only" data-i18n="fEmail">Email</span>
+          <input type="email" name="email" id="suEmail" autocomplete="email" data-i18n-ph="fEmail" placeholder="Email" required />
+        </label>
+
+        <label class="consent">
+          <input type="checkbox" id="suConsent" name="consent_marketing" value="Yes — WhatsApp/email updates" required />
+          <span data-i18n="consent">Send me new product, service and course updates by WhatsApp / email. I can opt out any time.</span>
+        </label>
+
+        <button class="cta" type="submit" id="suBtn" data-i18n="suBtn">Create free account</button>
+        <div class="msg" id="suMsg" role="alert"></div>
+      </form>
+
+      <!-- SIGN IN: also recorded + emailed to regalmark26@gmail.com, status PENDING_APPROVAL.
+           No password is collected or sent — the team verifies and approves by email. -->
+      <form id="signinForm" class="hidden" action="https://formsubmit.co/regalmark26@gmail.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="[Regal Mark] Sign In — Pending Approval" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_autoresponse" value="Thank you for signing in to Regal Mark 名馬國際. We have received your sign-in request and it is now pending approval by our team. You will receive a second email once it is approved. Questions? WhatsApp us at (852) 9727 1345. — Regal Mark International (H.K.), Tsim Sha Tsui" />
+        <input type="hidden" name="record_type" value="SIGN_IN" />
+        <input type="hidden" name="status" value="PENDING_APPROVAL" />
+        <input type="hidden" name="language" value="en" />
+        <input type="hidden" name="submitted_at_hk" value="" />
+        <input type="hidden" name="source" value="Regal Mark landing page" />
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <label>
+          <span class="sr-only" data-i18n="fEmail">Email</span>
+          <input type="email" name="email" id="siEmail" autocomplete="email" data-i18n-ph="fEmail" placeholder="Email" required />
+        </label>
+        <label>
+          <span class="sr-only" data-i18n="fPhoneOpt">WhatsApp / mobile (optional)</span>
+          <input type="tel" name="phone" id="siPhone" autocomplete="tel" inputmode="tel" data-i18n-ph="fPhoneOpt" placeholder="WhatsApp / mobile (optional)" />
+        </label>
+        <p class="note" data-i18n="siNote">Use the email you signed up with. We'll email you a confirmation now, and a second email once our team approves your sign-in.</p>
+        <button class="cta" type="submit" id="siBtn" data-i18n="siBtn">Sign in</button>
+        <div class="msg" id="siMsg" role="alert"></div>
+        <div class="alt">
+          <a href="https://wa.me/85297271345?text=Hello%20Regal%20Mark%2C%20I%20need%20help%20signing%20in." target="_blank" rel="noopener" data-i18n="help">Need help?</a>
+          <a href="#" id="goSignup" data-i18n="noAccount">New here? Sign up</a>
+        </div>
+      </form>
+    </div>
+
+    <div id="welcome" class="welcome hidden">
+      <div class="tick" aria-hidden="true">✉</div>
+      <p class="status-pill" data-i18n="pendingPill">Pending approval</p>
+      <h2 id="welcomeTitle">Thank you!</h2>
+      <p id="welcomeText"></p>
+    </div>
+  </div>
+
+  <a class="btn-wa" id="waBtn" href="https://wa.me/85297271345?text=Hello%20Regal%20Mark%2C%20I%27d%20like%20to%20know%20more." target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span data-i18n="whatsapp">Chat on WhatsApp</span>
+  </a>
+
+  <footer>
+    <span data-i18n="footerLine">Regal Mark International (H.K.) · Tsim Sha Tsui · Tel (852) 2377 0875</span><br />
+    <a href="https://regalmarkhk.com/en/home/" target="_blank" rel="noopener">regalmarkhk.com</a>
+    · <a href="https://www.facebook.com/regalmarkhk/" target="_blank" rel="noopener">Facebook</a>
+  </footer>
+
+</main>
+
+<script>
+/* ============================================================
+   Regal Mark records
+   - Sign up + sign in both POST to FormSubmit, which emails the
+     record to regalmark26@gmail.com (the Google inbox database)
+     and sends the customer a confirmation email (_autoresponse)
+     BEFORE approval. Status starts as PENDING_APPROVAL.
+   - AFTER approval, the Regal team replies to the record email
+     in Gmail (Reply-To = customer). Suggested approval email:
+       EN: "Welcome to Regal Mark 名馬國際 — your account is
+            approved. New product, service and course news will
+            reach you first. WhatsApp us any time: (852) 9727 1345."
+       繁: 「歡迎加入名馬國際——你的帳戶已批核。新產品、服務及課程
+            消息會優先通知你。隨時 WhatsApp 我們：(852) 9727 1345。」
+   - GOOGLE SHEETS (later, for the team marketing dashboard):
+     paste a Google Apps Script Web App URL below and every record
+     is also appended to that Sheet as a row. Leave "" to keep
+     records in Gmail only for now.
+   ============================================================ */
+var RECORD_EMAIL = "regalmark26@gmail.com";
+var GOOGLE_SHEET_WEBHOOK = ""; /* e.g. "https://script.google.com/macros/s/XXXX/exec" */
+var WHATSAPP = "85297271345";
+
+var STR = {
+  en:{
+    tagline:'Mind &amp; body in <em>balance</em> — health and beauty since 1999.',
+    tabSignup:"Sign up", tabSignin:"Sign in",
+    step1:"Submit your details", step2:"Confirmation email", step3:"Approval email from our team",
+    fName:"Your name", fPhone:"WhatsApp / mobile", fPhoneOpt:"WhatsApp / mobile (optional)", fEmail:"Email",
+    consent:"Send me new product, service and course updates by WhatsApp / email. I can opt out any time.",
+    suBtn:"Create free account", sending:"Sending…",
+    siNote:"Use the email you signed up with. We'll email you a confirmation now, and a second email once our team approves your sign-in.",
+    siBtn:"Sign in",
+    help:"Need help?", noAccount:"New here? Sign up",
+    whatsapp:"Chat on WhatsApp",
+    footerLine:"Regal Mark International (H.K.) · Tsim Sha Tsui · Tel (852) 2377 0875",
+    pendingPill:"Pending approval",
+    errName:"Please enter your name.",
+    errPhone:"Please enter a valid mobile number (8 digits or more).",
+    errEmail:"Please enter a valid email address.",
+    errConsent:"Please tick the box so we can send you member updates.",
+    errSend:"We couldn't send your request just now. Please try again, or message us on WhatsApp and we'll register you there.",
+    subjectSignup:function(n){return "[Regal Mark] Sign Up — Pending Approval — "+n;},
+    subjectSignin:function(e){return "[Regal Mark] Sign In — Pending Approval — "+e;},
+    autoSignup:"Thank you for signing up with Regal Mark 名馬國際. We have received your registration and it is now pending approval by our team. You will receive a second email once your account is approved. Questions? WhatsApp us at (852) 9727 1345. — Regal Mark International (H.K.), Tsim Sha Tsui",
+    autoSignin:"Thank you for signing in to Regal Mark 名馬國際. We have received your sign-in request and it is now pending approval by our team. You will receive a second email once it is approved. Questions? WhatsApp us at (852) 9727 1345. — Regal Mark International (H.K.), Tsim Sha Tsui",
+    thanksHi:function(n){return "Thank you, "+n+"!";},
+    thanksBody:function(e){return "Your registration is recorded. A confirmation email is on its way to "+e+", and our team will email you again once your account is approved. Say hello on WhatsApp so we can serve you faster.";},
+    signinHi:"Sign-in request received",
+    signinBody:function(e){return "Your sign-in is recorded. A confirmation email is on its way to "+e+", and our team will email you again once it is approved. Message us on WhatsApp for the latest products, services and courses.";},
+    waHello:function(n){return "Hello Regal Mark, I'm "+n+". I just signed up on your landing page and I'm waiting for approval. Please send me the latest news.";},
+    waSignin:"Hello Regal Mark, I just requested sign-in on your landing page. Please send me the latest products and courses."
+  },
+  zh:{
+    tagline:"身心<em>平衡</em>——健康與美麗，始於 1999。",
+    tabSignup:"註冊", tabSignin:"登入",
+    step1:"提交資料", step2:"確認電郵", step3:"團隊批核電郵",
+    fName:"你的姓名", fPhone:"WhatsApp／手提電話", fPhoneOpt:"WhatsApp／手提電話（選填）", fEmail:"電郵",
+    consent:"以 WhatsApp／電郵向我發送新產品、服務及課程資訊，我可隨時取消。",
+    suBtn:"免費註冊", sending:"傳送中…",
+    siNote:"請使用註冊時的電郵。我們會即時寄出確認電郵，團隊批核後再寄第二封電郵通知你。",
+    siBtn:"登入",
+    help:"需要協助？", noAccount:"新客戶？立即註冊",
+    whatsapp:"WhatsApp 聯絡我們",
+    footerLine:"名馬國際（香港）· 尖沙咀 · 電話 (852) 2377 0875",
+    pendingPill:"待批核",
+    errName:"請輸入你的姓名。",
+    errPhone:"請輸入有效的手提電話號碼（最少 8 位數字）。",
+    errEmail:"請輸入有效的電郵地址。",
+    errConsent:"請勾選同意，以便我們向你發送會員資訊。",
+    errSend:"暫時未能傳送你的請求。請再試一次，或 WhatsApp 聯絡我們，我們會即時為你登記。",
+    subjectSignup:function(n){return "[名馬國際] 註冊 — 待批核 — "+n;},
+    subjectSignin:function(e){return "[名馬國際] 登入 — 待批核 — "+e;},
+    autoSignup:"多謝你註冊名馬國際 Regal Mark。我們已收到你的登記，現正待團隊批核；帳戶批核後，你會收到第二封電郵通知。如有查詢，WhatsApp (852) 9727 1345。——名馬國際（香港），尖沙咀",
+    autoSignin:"多謝你登入名馬國際 Regal Mark。我們已收到你的登入請求，現正待團隊批核；批核後，你會收到第二封電郵通知。如有查詢，WhatsApp (852) 9727 1345。——名馬國際（香港），尖沙咀",
+    thanksHi:function(n){return "多謝你，"+n+"！";},
+    thanksBody:function(e){return "你的註冊已記錄。確認電郵正寄往 "+e+"，團隊批核帳戶後會再以電郵通知你。WhatsApp 打個招呼，我們可以更快為你服務。";},
+    signinHi:"已收到登入請求",
+    signinBody:function(e){return "你的登入已記錄。確認電郵正寄往 "+e+"，團隊批核後會再以電郵通知你。WhatsApp 聯絡我們，了解最新產品、服務及課程。";},
+    waHello:function(n){return "你好名馬國際，我是"+n+"，剛在登記頁註冊，現待批核。請發送最新消息給我。";},
+    waSignin:"你好名馬國際，我剛在登記頁請求登入。請發送最新產品及課程資訊給我。"
+  }
+};
+
+var lang = "en";
+function $(id){ return document.getElementById(id); }
+function t(k){ return STR[lang][k]; }
+function waLink(text){ return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text); }
+
+function applyLang(next){
+  lang = next;
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  $("langEn").setAttribute("aria-pressed", lang==="en" ? "true" : "false");
+  $("langZh").setAttribute("aria-pressed", lang==="zh" ? "true" : "false");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var v = t(el.getAttribute("data-i18n"));
+    if (typeof v === "string") el.textContent = v;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    el.placeholder = t(el.getAttribute("data-i18n-ph"));
+  });
+}
+$("langEn").addEventListener("click", function(){ applyLang("en"); });
+$("langZh").addEventListener("click", function(){ applyLang("zh"); });
+
+function setTab(tab){
+  $("tabSignup").setAttribute("aria-selected", tab==="signup" ? "true" : "false");
+  $("tabSignin").setAttribute("aria-selected", tab==="signin" ? "true" : "false");
+  $("signupForm").classList.toggle("hidden", tab!=="signup");
+  $("signinForm").classList.toggle("hidden", tab!=="signin");
+  hideMsg($("suMsg")); hideMsg($("siMsg"));
+}
+$("tabSignup").addEventListener("click", function(){ setTab("signup"); });
+$("tabSignin").addEventListener("click", function(){ setTab("signin"); });
+$("goSignup").addEventListener("click", function(e){ e.preventDefault(); setTab("signup"); });
+
+function showMsg(el, text){ el.textContent = text; el.className = "msg err"; }
+function hideMsg(el){ el.className = "msg"; el.textContent = ""; }
+
+function showPending(title, body, waText){
+  $("authForms").classList.add("hidden");
+  $("welcome").classList.remove("hidden");
+  $("welcomeTitle").textContent = title;
+  $("welcomeText").textContent = body;
+  $("waBtn").href = waLink(waText);
+}
+
+function setField(form, name, value){
+  var el = form.querySelector('[name="' + name + '"]');
+  if (!el){
+    el = document.createElement("input");
+    el.type = "hidden"; el.name = name;
+    form.appendChild(el);
+  }
+  el.value = value;
+}
+
+function hkNow(){
+  try{
+    return new Date().toLocaleString("en-GB", {
+      timeZone:"Asia/Hong_Kong", hour12:false,
+      year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit"
+    }) + " HKT";
+  }catch(e){ return new Date().toISOString(); }
+}
+
+/* Record one sign-up / sign-in:
+   1) email record -> regalmark26@gmail.com + customer confirmation
+   2) optional Google Sheet row (when GOOGLE_SHEET_WEBHOOK is set) */
+function sendRecord(form, subject, autoresponse){
+  setField(form, "_subject", subject);
+  setField(form, "_autoresponse", autoresponse);
+  setField(form, "status", "PENDING_APPROVAL");
+  setField(form, "language", lang === "zh" ? "zh-Hant" : "en");
+  setField(form, "submitted_at_hk", hkNow());
+
+  var data = new FormData(form);
+  var record = {};
+  data.forEach(function(v, k){ if (k.charAt(0) !== "_") record[k] = v; });
+
+  var sheet = Promise.resolve();
+  if (GOOGLE_SHEET_WEBHOOK){
+    sheet = fetch(GOOGLE_SHEET_WEBHOOK, {
+      method:"POST", mode:"no-cors",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(record)
+    }).catch(function(){});
+  }
+
+  return Promise.all([
+    fetch("https://formsubmit.co/ajax/" + RECORD_EMAIL, {
+      method:"POST", body:data, headers:{ "Accept":"application/json" }
+    }).then(function(res){
+      if (!res.ok) throw new Error("send failed");
+      return res.json().catch(function(){ return {}; });
+    }),
+    sheet
+  ]);
+}
+
+/* Sign up */
+$("signupForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name  = $("suName").value.trim();
+  var phone = $("suPhone").value.trim();
+  var email = $("suEmail").value.trim();
+  var msg = $("suMsg");
+  if (!name)  return showMsg(msg, t("errName"));
+  if (phone.replace(/\D/g,"").length < 8) return showMsg(msg, t("errPhone"));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg(msg, t("errEmail"));
+  if (!$("suConsent").checked) return showMsg(msg, t("errConsent"));
+
+  var btn = $("suBtn");
+  btn.disabled = true; btn.textContent = t("sending"); hideMsg(msg);
+
+  sendRecord($("signupForm"), t("subjectSignup")(name), t("autoSignup"))
+    .then(function(){
+      showPending(t("thanksHi")(name), t("thanksBody")(email), t("waHello")(name));
+    })
+    .catch(function(){
+      btn.disabled = false; btn.textContent = t("suBtn");
+      showMsg(msg, t("errSend"));
+    });
+});
+
+/* Sign in (recorded the same way; no password collected) */
+$("signinForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var email = $("siEmail").value.trim();
+  var phone = $("siPhone").value.trim();
+  var msg = $("siMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg(msg, t("errEmail"));
+  if (phone && phone.replace(/\D/g,"").length < 8) return showMsg(msg, t("errPhone"));
+
+  var btn = $("siBtn");
+  btn.disabled = true; btn.textContent = t("sending"); hideMsg(msg);
+
+  sendRecord($("signinForm"), t("subjectSignin")(email), t("autoSignin"))
+    .then(function(){
+      showPending(t("signinHi"), t("signinBody")(email), t("waSignin"));
+    })
+    .catch(function(){
+      btn.disabled = false; btn.textContent = t("siBtn");
+      showMsg(msg, t("errSend"));
+    });
+});
+
+applyLang("en");
+</script>
+</body>
+</html>
